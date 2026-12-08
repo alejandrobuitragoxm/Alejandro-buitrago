@@ -5,7 +5,7 @@ import MaintenancePage from './components/MaintenancePage.tsx';
 import './index.css';
 
 // Temporary pause: set to false to bring the full portfolio back online.
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
