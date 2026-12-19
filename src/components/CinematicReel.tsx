@@ -116,10 +116,19 @@ const Act: React.FC<ActProps> = ({ project, index, onSelect }) => {
       const ty = motion.driftY * (p - 0.5) * 2;
       media.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
 
-      // Quick soft fade-in that crossfades over the outgoing act, then stays
-      // fully opaque — no long fade from black and no dim-to-black on exit, so
-      // the reel never shows dead black stretches between acts.
-      media.style.opacity = String(easeInOut(clamp(p / 0.12)));
+      // Media reveal. The FIRST act emerges gradually from the intro's black as
+      // it approaches from the bottom (a long crossfade up from black over ~1.25
+      // screens), so the video never "pops" into your face — the black melts
+      // into the clip. Later acts crossfade quickly over the previous (opaque)
+      // act, so there are no dead black stretches between them.
+      if (index === 0) {
+        const vh = window.innerHeight;
+        const topNow = outer.getBoundingClientRect().top;
+        const appear = clamp((vh - topNow) / (vh * 1.25));
+        media.style.opacity = String(easeInOut(appear));
+      } else {
+        media.style.opacity = String(easeInOut(clamp(p / 0.12)));
+      }
 
       // Title: eases in, holds, drifts out.
       const inP = easeInOut(clamp((p - 0.1) / 0.3));
