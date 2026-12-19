@@ -16,6 +16,7 @@ interface HeroReelProps {
 export const HeroReel: React.FC<HeroReelProps> = ({ featuredProject }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const fadeRef = useRef<HTMLDivElement>(null);
+  const chromeRef = useRef<HTMLDivElement>(null);
   const autoPausedRef = useRef(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
@@ -73,13 +74,20 @@ export const HeroReel: React.FC<HeroReelProps> = ({ featuredProject }) => {
 
     const apply = () => {
       raf = null;
-      // Fade/recede over the first ~0.7 screens of scroll, coupled with the
-      // dissolve runway in App.tsx, so the video is gone by the time the real
-      // content fills the screen.
-      const raw = clamp(window.scrollY / (window.innerHeight * 0.7));
+      // Fade/recede over ~1 screen of scroll: the video stays visible behind
+      // the rising (transparent) content and dissolves in place, so the page
+      // only turns black once the intro text has reached the top. A gentle
+      // recede keeps it feeling like it's sinking into the background.
+      const raw = clamp(window.scrollY / (window.innerHeight * 1.0));
       const p = ease(raw);
       el.style.opacity = String(1 - p);
-      el.style.transform = `scale(${1 - 0.06 * p}) translateY(${-6 * p}vh)`;
+      el.style.transform = `scale(${1 - 0.04 * p}) translateY(${-4 * p}vh)`;
+      // The hero's own text/controls fade out quickly (within ~0.28 screens) so
+      // they don't collide with the content rising over the still-visible video.
+      const chrome = chromeRef.current;
+      if (chrome) {
+        chrome.style.opacity = String(1 - ease(clamp(window.scrollY / (window.innerHeight * 0.28))));
+      }
       const v = videoRef.current;
       if (v) {
         if (raw >= 1) {
@@ -180,6 +188,9 @@ export const HeroReel: React.FC<HeroReelProps> = ({ featuredProject }) => {
         <div className="pointer-events-none absolute inset-0 bg-grain opacity-30" />
       </div>
 
+      {/* Hero chrome (headline + controls + scroll cue) — fades out fast so it
+          never collides with the content rising over the lingering video. */}
+      <div ref={chromeRef} className="absolute inset-0 z-10 will-change-[opacity]">
       {/* Headline (title removed per request; eyebrow + statement kept) */}
       <div className="relative z-10 flex h-full flex-col justify-end px-6 pb-24 sm:px-12 lg:px-16">
         <div className="max-w-5xl">
@@ -218,6 +229,7 @@ export const HeroReel: React.FC<HeroReelProps> = ({ featuredProject }) => {
       <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2 text-zinc-300/70">
         <span className="text-[10px] uppercase tracking-[0.3em]">Scroll</span>
         <span className="h-10 w-px animate-pulse bg-gradient-to-b from-white/70 to-transparent" />
+      </div>
       </div>
       </div>
     </section>

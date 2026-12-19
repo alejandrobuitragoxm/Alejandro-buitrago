@@ -10,7 +10,7 @@ export const ClientStrip: React.FC = () => {
   const items = [...CLIENT_LOGOS, ...CLIENT_LOGOS];
 
   return (
-    <section className="w-full border-y border-zinc-900 bg-[#08080a] py-8">
+    <section className="w-full py-8">
       <p className="mb-6 text-center text-[10px] uppercase tracking-[0.35em] text-zinc-500">
         Selected Clients
       </p>

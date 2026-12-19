@@ -24,7 +24,7 @@ export const CinematicReel: React.FC<CinematicReelProps> = ({ projects, onSelect
   if (acts.length === 0) return null;
 
   return (
-    <section id="reel" className="relative w-full bg-black">
+    <section id="reel" className="relative w-full">
       {/* Intro line, echoing the editorial cadence of the reference */}
       <div className="relative z-10 mx-auto max-w-4xl px-6 py-28 text-center sm:py-36">
         <span className="font-mono-code text-[11px] uppercase tracking-[0.35em] text-zinc-500">
