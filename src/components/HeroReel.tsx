@@ -82,11 +82,14 @@ export const HeroReel: React.FC<HeroReelProps> = ({ featuredProject }) => {
       const p = ease(raw);
       el.style.opacity = String(1 - p);
       el.style.transform = `scale(${1 - 0.04 * p}) translateY(${-4 * p}vh)`;
-      // The hero's own text/controls fade out quickly (within ~0.28 screens) so
-      // they don't collide with the content rising over the still-visible video.
+      // The hero's own text/controls ALSO ride up as you scroll (a touch faster
+      // than the page, factor 1.2) and fade out — so they lift away toward the
+      // top instead of just dissolving in place, while the content rises in from
+      // below. The upward travel also keeps them clear of the incoming content.
       const chrome = chromeRef.current;
       if (chrome) {
-        chrome.style.opacity = String(1 - ease(clamp(window.scrollY / (window.innerHeight * 0.28))));
+        chrome.style.opacity = String(1 - ease(clamp(window.scrollY / (window.innerHeight * 0.4))));
+        chrome.style.transform = `translate3d(0, ${-window.scrollY * 1.2}px, 0)`;
       }
       const v = videoRef.current;
       if (v) {
