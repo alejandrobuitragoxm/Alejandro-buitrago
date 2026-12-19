@@ -15,6 +15,8 @@ interface HeroReelProps {
  */
 export const HeroReel: React.FC<HeroReelProps> = ({ featuredProject }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const fadeRef = useRef<HTMLDivElement>(null);
+  const autoPausedRef = useRef(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
   const [videoOk, setVideoOk] = useState(true);
@@ -56,6 +58,50 @@ export const HeroReel: React.FC<HeroReelProps> = ({ featuredProject }) => {
     };
   }, []);
 
+  // As the page scrolls, the pinned hero fades out and recedes slightly while
+  // the content layer above scrolls up over it — so it "disappears into the
+  // background" by the time the next section fills the screen. The clip is
+  // paused once it's fully covered to save CPU.
+  useEffect(() => {
+    const el = fadeRef.current;
+    if (!el) return;
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    let raf: number | null = null;
+
+    const apply = () => {
+      raf = null;
+      const p = clamp(window.scrollY / (window.innerHeight * 0.9));
+      el.style.opacity = String(1 - p);
+      el.style.transform = `scale(${1 - 0.05 * p}) translateY(${-5 * p}vh)`;
+      const v = videoRef.current;
+      if (v) {
+        if (p >= 1) {
+          if (!v.paused) {
+            v.pause();
+            autoPausedRef.current = true;
+          }
+        } else if (autoPausedRef.current && v.paused) {
+          v.play().catch(() => {});
+          autoPausedRef.current = false;
+        }
+      }
+    };
+
+    const onScroll = () => {
+      if (raf != null) return;
+      raf = requestAnimationFrame(apply);
+    };
+
+    apply();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf != null) cancelAnimationFrame(raf);
+    };
+  }, []);
+
   // If the video can't be used, drop the curtain so the poster shows instead.
   const revealNow = () => {
     const c = document.getElementById('intro-curtain');
@@ -88,8 +134,11 @@ export const HeroReel: React.FC<HeroReelProps> = ({ featuredProject }) => {
   return (
     <section
       id="hero-reel"
-      className="relative h-[100svh] w-full overflow-hidden bg-black text-white"
+      className="sticky top-0 z-0 h-[100svh] w-full overflow-hidden bg-black text-white"
     >
+      {/* Everything inside fades + recedes into the background as the content
+          below scrolls up and over the pinned hero (driven in the effect). */}
+      <div ref={fadeRef} className="absolute inset-0 will-change-[opacity,transform]">
       {/* Full-bleed background media */}
       <div className="absolute inset-0 z-0">
         {videoOk ? (
@@ -162,6 +211,7 @@ export const HeroReel: React.FC<HeroReelProps> = ({ featuredProject }) => {
       <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2 text-zinc-300/70">
         <span className="text-[10px] uppercase tracking-[0.3em]">Scroll</span>
         <span className="h-10 w-px animate-pulse bg-gradient-to-b from-white/70 to-transparent" />
+      </div>
       </div>
     </section>
   );

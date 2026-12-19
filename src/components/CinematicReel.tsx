@@ -116,11 +116,10 @@ const Act: React.FC<ActProps> = ({ project, index, onSelect }) => {
       const ty = motion.driftY * (p - 0.5) * 2;
       media.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
 
-      // Soft fade reveal (crossfades over the outgoing act) + a gentle dim on
-      // exit — no rectangular clip edges.
-      const fadeIn = easeInOut(clamp(p / 0.32));
-      const fadeOut = clamp((p - 0.84) / 0.16) * 0.4;
-      media.style.opacity = String(clamp(fadeIn - fadeOut));
+      // Quick soft fade-in that crossfades over the outgoing act, then stays
+      // fully opaque — no long fade from black and no dim-to-black on exit, so
+      // the reel never shows dead black stretches between acts.
+      media.style.opacity = String(easeInOut(clamp(p / 0.12)));
 
       // Title: eases in, holds, drifts out.
       const inP = easeInOut(clamp((p - 0.1) / 0.3));
@@ -204,7 +203,7 @@ const Act: React.FC<ActProps> = ({ project, index, onSelect }) => {
   const num = String(index + 1).padStart(2, '0');
 
   return (
-    <div ref={outerRef} className="relative h-[220vh]">
+    <div ref={outerRef} className="relative h-[160vh]">
       <div className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden">
         {/* Media layer */}
         <div

@@ -188,30 +188,34 @@ export default function App() {
           featuredProject={projects[0]}
         />
 
-        {/* Social proof strip — clients visible high on the page */}
-        <ClientStrip />
+        {/* Everything below the hero rides in an opaque layer that scrolls UP
+            and over the pinned (sticky) hero, which fades away behind it. */}
+        <div className="relative z-10 bg-black">
+          {/* Social proof strip — clients visible high on the page */}
+          <ClientStrip />
 
-        {/* Omertá-style scroll-driven cinematic sequence — curated subset in REEL_ORDER */}
-        <CinematicReel
-          projects={REEL_ORDER
-            .map((id) => projects.find((p) => p.id === id))
-            .filter((p): p is VideoProject => Boolean(p))}
-          onSelectProject={(proj) => setSelectedProject(proj)}
-        />
+          {/* Omertá-style scroll-driven cinematic sequence — curated subset in REEL_ORDER */}
+          <CinematicReel
+            projects={REEL_ORDER
+              .map((id) => projects.find((p) => p.id === id))
+              .filter((p): p is VideoProject => Boolean(p))}
+            onSelectProject={(proj) => setSelectedProject(proj)}
+          />
 
-        {/* Works Showcase Gallery (Grid & Index View Modes + Filter by Category & Role) */}
-        <WorksGallery
-          projects={projects}
-          onSelectProject={(proj) => setSelectedProject(proj)}
-          onEditProject={handleEditProject}
-          onAddNewProject={handleOpenAddProject}
-        />
+          {/* Works Showcase Gallery (Grid & Index View Modes + Filter by Category & Role) */}
+          <WorksGallery
+            projects={projects}
+            onSelectProject={(proj) => setSelectedProject(proj)}
+            onEditProject={handleEditProject}
+            onAddNewProject={handleOpenAddProject}
+          />
 
-        {/* Director Bio, Selected Clients, Laurels & Gear Kit */}
-        <AboutSection
-          onOpenContact={() => setIsContactOpen(true)}
-          onOpenReel={() => setIsShowreelOpen(true)}
-        />
+          {/* Director Bio, Selected Clients, Laurels & Gear Kit */}
+          <AboutSection
+            onOpenContact={() => setIsContactOpen(true)}
+            onOpenReel={() => setIsShowreelOpen(true)}
+          />
+        </div>
       </main>
 
       {/* Footer */}
