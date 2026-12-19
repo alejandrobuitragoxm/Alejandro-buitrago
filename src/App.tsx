@@ -188,9 +188,20 @@ export default function App() {
           featuredProject={projects[0]}
         />
 
-        {/* Everything below the hero rides in an opaque layer that scrolls UP
-            and over the pinned (sticky) hero, which fades away behind it. */}
-        <div className="relative z-10 bg-black">
+        {/* Everything below the hero rides in a layer that scrolls UP and over
+            the pinned (sticky) hero. The layer itself has NO background — each
+            section paints its own — so the gradient runway below can let the
+            hero video show through and dissolve behind the rising content. */}
+        <div className="relative z-10">
+          {/* Dissolve runway: a tall transparent→solid gradient feathers the
+              seam. As the content rises, the hero video shows through the
+              transparent top and melts into solid black instead of being cut
+              off by a hard edge (the old "raya"). */}
+          <div
+            aria-hidden
+            className="pointer-events-none h-[46vh] bg-gradient-to-b from-transparent via-[#08080a]/80 to-[#08080a]"
+          />
+
           {/* Social proof strip — clients visible high on the page */}
           <ClientStrip />
 

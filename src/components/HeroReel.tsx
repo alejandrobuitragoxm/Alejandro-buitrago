@@ -66,16 +66,23 @@ export const HeroReel: React.FC<HeroReelProps> = ({ featuredProject }) => {
     const el = fadeRef.current;
     if (!el) return;
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    // Smooth ease so the dissolve starts gently and settles gently — no linear
+    // "sliding panel" feel.
+    const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
     let raf: number | null = null;
 
     const apply = () => {
       raf = null;
-      const p = clamp(window.scrollY / (window.innerHeight * 0.9));
+      // Fade/recede over the first ~0.7 screens of scroll, coupled with the
+      // dissolve runway in App.tsx, so the video is gone by the time the real
+      // content fills the screen.
+      const raw = clamp(window.scrollY / (window.innerHeight * 0.7));
+      const p = ease(raw);
       el.style.opacity = String(1 - p);
-      el.style.transform = `scale(${1 - 0.05 * p}) translateY(${-5 * p}vh)`;
+      el.style.transform = `scale(${1 - 0.06 * p}) translateY(${-6 * p}vh)`;
       const v = videoRef.current;
       if (v) {
-        if (p >= 1) {
+        if (raw >= 1) {
           if (!v.paused) {
             v.pause();
             autoPausedRef.current = true;
