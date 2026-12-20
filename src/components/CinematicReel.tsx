@@ -116,13 +116,24 @@ const Act: React.FC<ActProps> = ({ project, index, onSelect }) => {
       const ty = motion.driftY * (p - 0.5) * 2;
       media.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
 
-      // Media reveal. The FIRST act only fades in once it is pinned full-screen,
-      // and over a long range (~0.4 of the pin), so the whole viewport melts
-      // uniformly from black into the clip — no rising rectangle, so no hard
-      // horizontal seam, and no sudden "pop". Later acts crossfade quickly over
-      // the previous (opaque) act, so there are no dead black stretches.
-      const fadeRange = index === 0 ? 0.4 : 0.12;
-      media.style.opacity = String(easeInOut(clamp(p / fadeRange)));
+      // Media reveal. The FIRST act rises out of the intro's black as it
+      // approaches, but its TOP edge is feathered with a gradient mask so the
+      // clip melts into the black above instead of showing a hard horizontal
+      // line. The feather shrinks to nothing as the act pins (full clip, no
+      // faded top). Later acts crossfade quickly over the previous (opaque) act,
+      // so there are no dead black stretches between them.
+      if (index === 0) {
+        const vh = window.innerHeight;
+        const topNow = outer.getBoundingClientRect().top;
+        media.style.opacity = String(easeInOut(clamp((vh - topNow) / (vh * 1.25))));
+        // PERMANENT soft gradient on the top edge: the clip always melts into the
+        // black above — never a straight line, while rising AND once pinned.
+        const mask = 'linear-gradient(to bottom, transparent 0%, #000 18%)';
+        media.style.webkitMaskImage = mask;
+        media.style.maskImage = mask;
+      } else {
+        media.style.opacity = String(easeInOut(clamp(p / 0.12)));
+      }
 
       // Title: eases in, holds, drifts out.
       const inP = easeInOut(clamp((p - 0.1) / 0.3));

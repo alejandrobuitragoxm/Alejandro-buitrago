@@ -15,9 +15,11 @@ export function parseVideoUrl(url: string): ParsedVideo {
   const youtubeMatch = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
   if (youtubeMatch && youtubeMatch[1]) {
     const videoId = youtubeMatch[1];
+    // vq=hd1080 + hd=1 ask the embed to start at the highest quality it can,
+    // instead of YouTube's low default, so the clip opens in full resolution.
     return {
       type: 'youtube',
-      embedUrl: `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&color=white`,
+      embedUrl: `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&color=white&vq=hd1080&hd=1&playsinline=1`,
       originalUrl: trimmed,
     };
   }
